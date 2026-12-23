@@ -1,0 +1,14 @@
+# Secrets
+.env
+
+# Backups and OS files
+*.bak
+.DS_Store
+Thumbs.db
+
+# Python
+__pycache__/
+*.pyc
+
+# Generated data
+*.pkl
