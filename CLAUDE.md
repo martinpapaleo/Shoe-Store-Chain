@@ -27,8 +27,9 @@ Shoe-Store-Chain/
 ├── docs/
 │   ├── db_schema_pyhisical_model.dbs   physical model (source of truth for 01_schema.sql; the name has a typo)
 │   ├── db_schema_data_model.dbs        logical model
-│   ├── logical-data-model.md
-│   └── shoe_store_DDL.rtf              old DDL, superseded by sql/01_schema.sql
+│   ├── logical-data-model-db-schema.png
+│   └── logical-data-model.md
+├── draft_docs/             old drafts, including shoe_store_DDL.rtf (superseded by sql/01_schema.sql)
 ├── practice-queries/       SQL practice, not part of the schema
 └── README.md
 ```
@@ -37,7 +38,7 @@ Files in `sql/` run alphabetically on the **first** start of the container, only
 
 ## Current state (update this section)
 
-- Done: business definition, logical model (18 entities), physical model in DBSchema (tables, PKs, FKs, 2 unique), `01_schema.sql`, Docker Compose setup.
+- Done: business definition, logical model (18 entities), physical model in DBSchema (tables, PKs, FKs, 2 unique), `01_schema.sql`, Docker Compose setup (verified on 2026-12-26: 18 tables, 18 PKs, 20 FKs, 2 unique, `btree_gist` present).
 - **Not done: CHECK constraints, exclusion constraints, triggers, stored procedures, error handling.** The live database has 0 of each. Earlier planning mentioned about ten triggers and stored procedures such as `sp_process_sale` and `sp_process_return`, but they were **never finalized or written**. Treat them as candidates, not as decisions.
 - Not started: synthetic data generation with Python, seed data (payment methods, sales channels, roles), Data Warehouse, ELT, data-quality checks, Airflow.
 - The old container `shoe-store-chain` (port 5432, with schema `shoe-store-chain` using a hyphen and a `practice` database) is Martin's scratch environment. Do not touch it. The new setup uses schema `shoe_store_chain` (underscore) in database `shoe_store`.
@@ -57,20 +58,9 @@ Files in `sql/` run alphabetically on the **first** start of the container, only
 
 ## Next steps, in order
 
-1. Verify `docker compose up` works from the repo (container healthy, 18 tables in schema `shoe_store_chain`, extension `btree_gist` present).
-2. Repo cleanup (see below) and commit.
-3. Review theory with Martin, then write `sql/02_constraints.sql` (CHECK for status domains, quantities, prices; exclusion constraints for date ranges; UNIQUE where the business needs it).
-4. Triggers and stored procedures in separate files, with explicit error handling (`RAISE EXCEPTION`, `EXCEPTION` blocks in PL/pgSQL). Decide each one with Martin before writing it.
-5. Seed data and a Python script for synthetic data. Then analytical queries.
-6. Fix README status wording to match reality (see below).
-
-## Cleanup pending
-
-- Rename `env.example` to `.env.example` (leading dot).
-- Delete `docs/*.dbs.bak` and the draw.io temporary file in `draft_docs/` (`.$*.bkp`).
-- Move `docs/shoe_store_DDL.rtf` to `draft_docs/`.
-- `docker-data/` is probably an old Postgres bind-mount directory. Check its contents with Martin before moving it out of the repo; never commit database files. Add `docker-data/`, `.$*` and `*.bkp` to `.gitignore`.
-- README roadmap row 3 currently says "Specified (constraints and triggers designed)". Replace it with: row 3 "Physical Data Model (tables, keys, relationships) — Done" and a new row 3b "Constraints, triggers and error handling — In progress".
+1. Review theory with Martin, then write `sql/02_constraints.sql` (CHECK for status domains, quantities, prices; exclusion constraints for date ranges; UNIQUE where the business needs it).
+2. Triggers and stored procedures in separate files, with explicit error handling (`RAISE EXCEPTION`, `EXCEPTION` blocks in PL/pgSQL). Decide each one with Martin before writing it.
+3. Seed data and a Python script for synthetic data. Then analytical queries.
 
 ## Gotchas
 

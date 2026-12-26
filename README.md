@@ -46,7 +46,8 @@ the approach:
 |---|------|--------|
 | 1 | Define the business and its requirements | ✅ Done |
 | 2 | Logical Data Model | ✅ Done |
-| 3 | Physical Data Model | ✅ Specified (constraints and triggers designed) |
+| 3 | Physical Data Model (tables, keys, relationships) | ✅ Done |
+| 3b | Constraints, triggers and error handling | 🔄 In progress |
 | 4 | Learn PostgreSQL | ✅ Done |
 | 5 | Learn Docker | ✅ Done |
 | 6 | Learn basic Linux/CLI + PostgreSQL tooling | ✅ Done |
