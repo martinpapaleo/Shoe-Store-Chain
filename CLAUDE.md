@@ -23,7 +23,8 @@ Shoe-Store-Chain/
 ├── docker-compose.yml      PostgreSQL 16, container shoe-store-chain-db, host port 5433
 ├── .env                    local password (git-ignored); template in .env.example
 ├── sql/
-│   └── 01_schema.sql       18 tables, PKs, FKs, btree_gist; generated from the DBSchema model
+│   ├── 01_schema.sql       18 tables, PKs, FKs, btree_gist; generated from the DBSchema model
+│   └── 02_constraints.sql  18 CHECK and 2 exclusion constraints; written by hand
 ├── docs/
 │   ├── db_schema_pyhisical_model.dbs   physical model (source of truth for 01_schema.sql; the name has a typo)
 │   ├── db_schema_data_model.dbs        logical model
@@ -39,7 +40,9 @@ Files in `sql/` run alphabetically on the **first** start of the container, only
 ## Current state (update this section)
 
 - Done: business definition, logical model (18 entities), physical model in DBSchema (tables, PKs, FKs, 2 unique), `01_schema.sql`, Docker Compose setup (verified on 2026-12-26: 18 tables, 18 PKs, 20 FKs, 2 unique, `btree_gist` present).
-- **Not done: CHECK constraints, exclusion constraints, triggers, stored procedures, error handling.** The live database has 0 of each. Earlier planning mentioned about ten triggers and stored procedures such as `sp_process_sale` and `sp_process_return`, but they were **never finalized or written**. Treat them as candidates, not as decisions.
+- Done: `02_constraints.sql` (18 CHECK, 2 exclusion constraints), tested with valid and invalid data and applied to the live database.
+- Pending: `shipment.shipped_at` must become nullable (a `BOOKED` shipment has no ship date yet). Change it in DBSchema first, then in `01_schema.sql` and the live database.
+- **Not done: triggers, stored procedures, error handling.** The live database has 0 of each. Earlier planning mentioned about ten triggers and stored procedures such as `sp_process_sale` and `sp_process_return`, but they were **never finalized or written**. Treat them as candidates, not as decisions.
 - Not started: synthetic data generation with Python, seed data (payment methods, sales channels, roles), Data Warehouse, ELT, data-quality checks, Airflow.
 - The old container `shoe-store-chain` (port 5432, with schema `shoe-store-chain` using a hyphen and a `practice` database) is Martin's scratch environment. Do not touch it. The new setup uses schema `shoe_store_chain` (underscore) in database `shoe_store`.
 
@@ -54,11 +57,15 @@ Files in `sql/` run alphabetically on the **first** start of the container, only
 - `receipt_detail.unit_price` is a point-in-time snapshot, not a foreign key to `price_history`.
 - Minimum-one-detail rules for receipts and returns are enforced in the application layer, not in the database.
 - No `deactivated_at` on transactional tables. Master tables use `created_at` / `deactivated_at` (soft delete).
+- `price_history.valid_to` and `employee_period.end_date` are **inclusive** (last valid day); NULL means still open. The next period starts the following day.
+- An employee works at only one branch at a time (enforced by `exc_employee_period_overlap`).
+- `stock_movement.quantity` is always positive; `movement_type` gives the direction (`SALE` and `ADJUSTMENT_OUT` subtract; `RESTOCK`, `RETURN` and `ADJUSTMENT_IN` add).
+- `receipt_header.delivery_type` is `PICKUP`, `SHIPPING` or NULL (in-store sale).
 - Promotions and discounts are out of scope.
 
 ## Next steps, in order
 
-1. Review theory with Martin, then write `sql/02_constraints.sql` (CHECK for status domains, quantities, prices; exclusion constraints for date ranges; UNIQUE where the business needs it).
+1. Make `shipped_at` nullable (see above), then decide with Martin which extra UNIQUE constraints the business needs.
 2. Triggers and stored procedures in separate files, with explicit error handling (`RAISE EXCEPTION`, `EXCEPTION` blocks in PL/pgSQL). Decide each one with Martin before writing it.
 3. Seed data and a Python script for synthetic data. Then analytical queries.
 

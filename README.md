@@ -76,7 +76,8 @@ online sales channel. Key aspects the model needs to support:
 - Split/combined payment methods on a single receipt.
 - Returns, referencing the original receipt and line.
 - Employees who can be hired, resign, and be rehired an unlimited number
-  of times, potentially at different branches and roles over time.
+  of times, potentially at different branches and roles over time, but who work at
+  only one branch at a time.
 - Stock movement history, not just a current quantity, for auditability.
 - Promotions/discounts are explicitly **out of scope** for this iteration.
 

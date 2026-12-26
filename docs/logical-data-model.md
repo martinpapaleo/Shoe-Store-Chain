@@ -118,8 +118,8 @@ the sections below.*
 | movement_id | PK | |
 | branch_id | FK | composite FK with model_id → PRODUCT_MODEL_X_BRANCH |
 | model_id | FK | composite FK with branch_id → PRODUCT_MODEL_X_BRANCH |
-| movement_type | | domain: **SALE, RESTOCK, RETURN, ADJUSTMENT** |
-| quantity | | |
+| movement_type | | domain: **SALE, RESTOCK, RETURN, ADJUSTMENT_IN, ADJUSTMENT_OUT** |
+| quantity | | always positive; `movement_type` gives the direction (SALE and ADJUSTMENT_OUT subtract, the rest add) |
 | created_at | | |
 
 ### Sales
@@ -152,7 +152,7 @@ the sections below.*
 | emp_period_id | FK | nullable |
 | customer_id | FK | nullable — guest checkout |
 | channel_id | FK | mandatory |
-| delivery_type | | nullable |
+| delivery_type | | domain: **PICKUP, SHIPPING**; NULL for in-store sales |
 | datetime | | |
 | status | | domain: **PENDING, COMPLETED, CANCELLED** |
 | total | | |
@@ -254,7 +254,7 @@ the sections below.*
 | ProductModel → ReceiptDetail | 1:N | |
 | ReceiptHeader → ReceiptPayment | 1:N | Supports split/combined payment methods |
 | PaymentMethod → ReceiptPayment | 1:N | |
-| ReceiptHeader → Shipment | 1:0/1 | Only when `delivery_type = shipping` |
+| ReceiptHeader → Shipment | 1:0/1 | Only when `delivery_type = SHIPPING` |
 
 **Business rule:** `ReceiptDetail.unit_price` is a snapshot taken from `PriceHistory` at time of sale — never recalculated later.
 
