@@ -12,3 +12,10 @@ __pycache__/
 
 # Generated data
 *.pkl
+
+# Postgres data from old bind mounts
+docker-data/
+
+# draw.io temporary files
+.$*
+*.bkp
