@@ -273,7 +273,7 @@
 			<column name="status" type="varchar" mandatory="y" >
 				<enumeration><![CDATA[BOOKED, IN_TRANSIT, DELIVERED, ON_HOLD, CANCELLED]]></enumeration>
 			</column>
-			<column name="shipped_at" type="timestamptz" mandatory="y" />
+			<column name="shipped_at" type="timestamptz" />
 			<column name="delivered_at" type="timestamptz" />
 			<index name="pk_shipment" unique="PRIMARY_KEY" >
 				<column name="shipment_id" />

@@ -193,7 +193,7 @@ the sections below.*
 | tracking_number | | |
 | delivery_address | | |
 | status | | domain: **BOOKED, IN_TRANSIT, DELIVERED, ON_HOLD, CANCELLED** |
-| shipped_at | | |
+| shipped_at | | nullable; NULL until the order is shipped |
 | delivered_at | | nullable |
 
 ### Returns

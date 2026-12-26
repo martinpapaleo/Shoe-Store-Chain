@@ -41,7 +41,6 @@ Files in `sql/` run alphabetically on the **first** start of the container, only
 
 - Done: business definition, logical model (18 entities), physical model in DBSchema (tables, PKs, FKs, 2 unique), `01_schema.sql`, Docker Compose setup (verified on 2026-12-26: 18 tables, 18 PKs, 20 FKs, 2 unique, `btree_gist` present).
 - Done: `02_constraints.sql` (18 CHECK, 2 exclusion constraints), tested with valid and invalid data and applied to the live database.
-- Pending: `shipment.shipped_at` must become nullable (a `BOOKED` shipment has no ship date yet). Change it in DBSchema first, then in `01_schema.sql` and the live database.
 - **Not done: triggers, stored procedures, error handling.** The live database has 0 of each. Earlier planning mentioned about ten triggers and stored procedures such as `sp_process_sale` and `sp_process_return`, but they were **never finalized or written**. Treat them as candidates, not as decisions.
 - Not started: synthetic data generation with Python, seed data (payment methods, sales channels, roles), Data Warehouse, ELT, data-quality checks, Airflow.
 - The old container `shoe-store-chain` (port 5432, with schema `shoe-store-chain` using a hyphen and a `practice` database) is Martin's scratch environment. Do not touch it. The new setup uses schema `shoe_store_chain` (underscore) in database `shoe_store`.
@@ -53,6 +52,7 @@ Files in `sql/` run alphabetically on the **first** start of the container, only
 - `GENERATED ALWAYS AS IDENTITY` for surrogate keys. Composite-key tables (`product_model_x_branch`) have no identity columns.
 - `btree_gist` is required for exclusion constraints (e.g. no overlapping price validity ranges per model).
 - `receipt_header.customer_id` and `emp_period_id` are **nullable by design** (guest checkout, unassigned employee period). Never make them NOT NULL.
+- `shipment.shipped_at` is **nullable by design** (a `BOOKED` shipment has no ship date yet).
 - `receipt_header.branch_id` is NOT NULL (online orders are always assigned to a fulfilling branch).
 - `receipt_detail.unit_price` is a point-in-time snapshot, not a foreign key to `price_history`.
 - Minimum-one-detail rules for receipts and returns are enforced in the application layer, not in the database.
@@ -65,7 +65,7 @@ Files in `sql/` run alphabetically on the **first** start of the container, only
 
 ## Next steps, in order
 
-1. Make `shipped_at` nullable (see above), then decide with Martin which extra UNIQUE constraints the business needs.
+1. Decide with Martin which extra UNIQUE constraints the business needs.
 2. Triggers and stored procedures in separate files, with explicit error handling (`RAISE EXCEPTION`, `EXCEPTION` blocks in PL/pgSQL). Decide each one with Martin before writing it.
 3. Seed data and a Python script for synthetic data. Then analytical queries.
 

@@ -169,7 +169,7 @@ CREATE  TABLE shoe_store_chain.shipment (
 	tracking_number      varchar(100)  NOT NULL  ,
 	delivery_address     varchar(100)  NOT NULL  ,
 	status               varchar  NOT NULL  ,
-	shipped_at           timestamptz  NOT NULL  ,
+	shipped_at           timestamptz    ,
 	delivered_at         timestamptz    ,
 	CONSTRAINT pk_shipment PRIMARY KEY ( shipment_id ),
 	CONSTRAINT unq_shipment UNIQUE ( receipt_id ) 
