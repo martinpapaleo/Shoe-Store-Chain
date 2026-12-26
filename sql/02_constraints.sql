@@ -72,3 +72,28 @@ ALTER TABLE shoe_store_chain.employee_period
         employee_id WITH =,
         daterange(start_date, end_date, '[]') WITH &&
     );
+
+-- Names are compared ignoring case and surrounding spaces.
+CREATE UNIQUE INDEX unq_payment_method_name
+    ON shoe_store_chain.payment_method (LOWER(TRIM(name)));
+
+CREATE UNIQUE INDEX unq_sales_channel_name
+    ON shoe_store_chain.sales_channel (LOWER(TRIM(name)));
+
+CREATE UNIQUE INDEX unq_role_role_description 
+    ON shoe_store_chain.role (LOWER(TRIM(role_description)));
+
+CREATE UNIQUE INDEX unq_branch_name 
+    ON shoe_store_chain.branch (LOWER(TRIM(name)));
+
+CREATE UNIQUE INDEX unq_product_model_variant
+    ON shoe_store_chain.product_model (product_id, LOWER(TRIM(size)), LOWER(TRIM(color)));
+
+CREATE UNIQUE INDEX unq_customer_email
+    ON shoe_store_chain.customer (LOWER(TRIM(email)));
+
+ALTER TABLE shoe_store_chain.customer
+    ADD CONSTRAINT unq_customer_national_id UNIQUE (national_id);
+
+ALTER TABLE shoe_store_chain.employee
+    ADD CONSTRAINT unq_employee_national_id UNIQUE (national_id);

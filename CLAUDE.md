@@ -23,10 +23,10 @@ Shoe-Store-Chain/
 ├── docker-compose.yml      PostgreSQL 16, container shoe-store-chain-db, host port 5433
 ├── .env                    local password (git-ignored); template in .env.example
 ├── sql/
-│   ├── 01_schema.sql       18 tables, PKs, FKs, btree_gist; generated from the DBSchema model
-│   └── 02_constraints.sql  18 CHECK and 2 exclusion constraints; written by hand
+│   ├── 01_schema.sql       18 tables, PKs, FKs, btree_gist; source of truth, edited by hand
+│   └── 02_constraints.sql  18 CHECK, 2 exclusion and 8 unique rules; written by hand
 ├── docs/
-│   ├── db_schema_pyhisical_model.dbs   physical model (source of truth for 01_schema.sql; the name has a typo)
+│   ├── db_schema_pyhisical_model.dbs   physical model, design reference only (the name has a typo)
 │   ├── db_schema_data_model.dbs        logical model
 │   ├── logical-data-model-db-schema.png
 │   └── logical-data-model.md
@@ -40,7 +40,7 @@ Files in `sql/` run alphabetically on the **first** start of the container, only
 ## Current state (update this section)
 
 - Done: business definition, logical model (18 entities), physical model in DBSchema (tables, PKs, FKs, 2 unique), `01_schema.sql`, Docker Compose setup (verified on 2026-12-26: 18 tables, 18 PKs, 20 FKs, 2 unique, `btree_gist` present).
-- Done: `02_constraints.sql` (18 CHECK, 2 exclusion constraints), tested with valid and invalid data and applied to the live database.
+- Done: `02_constraints.sql` (18 CHECK, 2 exclusion constraints, 8 unique rules), tested with valid and invalid data and applied to the live database.
 - **Not done: triggers, stored procedures, error handling.** The live database has 0 of each. Earlier planning mentioned about ten triggers and stored procedures such as `sp_process_sale` and `sp_process_return`, but they were **never finalized or written**. Treat them as candidates, not as decisions.
 - Not started: synthetic data generation with Python, seed data (payment methods, sales channels, roles), Data Warehouse, ELT, data-quality checks, Airflow.
 - The old container `shoe-store-chain` (port 5432, with schema `shoe-store-chain` using a hyphen and a `practice` database) is Martin's scratch environment. Do not touch it. The new setup uses schema `shoe_store_chain` (underscore) in database `shoe_store`.
@@ -61,11 +61,14 @@ Files in `sql/` run alphabetically on the **first** start of the container, only
 - An employee works at only one branch at a time (enforced by `exc_employee_period_overlap`).
 - `stock_movement.quantity` is always positive; `movement_type` gives the direction (`SALE` and `ADJUSTMENT_OUT` subtract; `RESTOCK`, `RETURN` and `ADJUSTMENT_IN` add).
 - `receipt_header.delivery_type` is `PICKUP`, `SHIPPING` or NULL (in-store sale).
+- `sql/01_schema.sql` is the source of truth for the schema. The `.dbs` model is a design reference and may fall behind.
+- `national_id` is the person's full ID number, unique in `customer` and in `employee`.
+- Names, emails and product variants are unique ignoring case and surrounding spaces, using unique indexes on `LOWER(TRIM(...))` (a UNIQUE constraint does not accept functions).
 - Promotions and discounts are out of scope.
 
 ## Next steps, in order
 
-1. Decide with Martin which extra UNIQUE constraints the business needs.
+1. Decide whether `customer.email` and `customer.phone` should be nullable: the logical model says nullable, `01_schema.sql` says NOT NULL.
 2. Triggers and stored procedures in separate files, with explicit error handling (`RAISE EXCEPTION`, `EXCEPTION` blocks in PL/pgSQL). Decide each one with Martin before writing it.
 3. Seed data and a Python script for synthetic data. Then analytical queries.
 

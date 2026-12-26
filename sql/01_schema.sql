@@ -1,6 +1,6 @@
 -- Shoe Store Chain: operational schema (PostgreSQL 16)
--- Generated from DBSchema (physical model, script SQL_Editor_004); do not edit by hand.
--- btree_gist is required later by the exclusion constraints (see 02_constraints.sql, pending).
+-- Source of truth for the schema. First generated from DBSchema, now edited by hand.
+-- btree_gist is required by the exclusion constraints (see 02_constraints.sql).
 CREATE EXTENSION IF NOT EXISTS btree_gist;
 
 CREATE SCHEMA IF NOT EXISTS shoe_store_chain;
