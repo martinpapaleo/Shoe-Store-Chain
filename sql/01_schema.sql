@@ -20,8 +20,8 @@ CREATE  TABLE shoe_store_chain.customer (
 	first_name           varchar(100)  NOT NULL  ,
 	last_name            varchar(100)  NOT NULL  ,
 	national_id          varchar(100)  NOT NULL  ,
-	email                varchar  NOT NULL  ,
-	phone                varchar(100)  NOT NULL  ,
+	email                varchar    ,
+	phone                varchar(100)    ,
 	created_at           timestamptz  NOT NULL  ,
 	deactivated_at       timestamptz    ,
 	CONSTRAINT pk_customer PRIMARY KEY ( customer_id )

@@ -52,6 +52,7 @@ Files in `sql/` run alphabetically on the **first** start of the container, only
 - `GENERATED ALWAYS AS IDENTITY` for surrogate keys. Composite-key tables (`product_model_x_branch`) have no identity columns.
 - `btree_gist` is required for exclusion constraints (e.g. no overlapping price validity ranges per model).
 - `receipt_header.customer_id` and `emp_period_id` are **nullable by design** (guest checkout, unassigned employee period). Never make them NOT NULL.
+- `customer.email` and `customer.phone` are **nullable by design** (in-store customers may not give them).
 - `shipment.shipped_at` is **nullable by design** (a `BOOKED` shipment has no ship date yet).
 - `receipt_header.branch_id` is NOT NULL (online orders are always assigned to a fulfilling branch).
 - `receipt_detail.unit_price` is a point-in-time snapshot, not a foreign key to `price_history`.
@@ -68,9 +69,8 @@ Files in `sql/` run alphabetically on the **first** start of the container, only
 
 ## Next steps, in order
 
-1. Decide whether `customer.email` and `customer.phone` should be nullable: the logical model says nullable, `01_schema.sql` says NOT NULL.
-2. Triggers and stored procedures in separate files, with explicit error handling (`RAISE EXCEPTION`, `EXCEPTION` blocks in PL/pgSQL). Decide each one with Martin before writing it.
-3. Seed data and a Python script for synthetic data. Then analytical queries.
+1. Triggers and stored procedures in separate files, with explicit error handling (`RAISE EXCEPTION`, `EXCEPTION` blocks in PL/pgSQL). Decide each one with Martin before writing it.
+2. Seed data and a Python script for synthetic data. Then analytical queries.
 
 ## Gotchas
 
